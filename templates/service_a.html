@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>서비스 A - AES 암호화</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>서비스 A</h1>
+        <h2>AES Encryption Service</h2>
+
+        {% if user %}
+            <!-- 로그인 성공 메시지 -->
+            <div class="success">
+                Keycloak 로그인 성공
+            </div>
+
+            <!-- 사용자 정보 -->
+            <h3>사용자 정보</h3>
+            <p>아이디: {{ user.username }}</p>
+            <p>이름: {{ user.name }}</p>
+            <p>이메일: {{ user.email }}</p>
+
+            <hr>
+
+            <!-- AES 암호화 및 복호화 -->
+            <h3>AES-256-GCM 암호화 서비스</h3>
+
+            <form action="/crypto" method="POST">
+                <!-- CSRF 공격 방지 토큰 -->
+                <input type="hidden" name="csrf_token"
+                       value="{{ session.csrf_token }}">
+
+                <label>평문 또는 암호문 입력</label>
+
+                <textarea name="text" rows="5"
+                    placeholder="문자열을 입력하세요."
+                    required>{{ text | default('') }}</textarea>
+
+                <button type="submit" name="action"
+                        value="encrypt" class="button">
+                    암호화
+                </button>
+
+                <button type="submit" name="action"
+                        value="decrypt" class="button decrypt">
+                    복호화
+                </button>
+            </form>
+
+            <!-- 암호화 및 복호화 결과 출력 -->
+            {% if result %}
+                <h3>처리 결과</h3>
+
+                <textarea id="result" rows="5"
+                          readonly>{{ result }}</textarea>
+
+                <button type="button" class="button"
+                    onclick="navigator.clipboard.writeText(
+                        document.getElementById('result').value
+                    )">
+                    결과 복사
+                </button>
+            {% endif %}
+
+            <!-- 오류 메시지 출력 -->
+            {% if error %}
+                <div class="error">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            <hr>
+
+            <!-- 서비스 B 이동 및 로그아웃 -->
+            <a href="http://localhost:5001" class="button">
+                서비스 B 이동
+            </a>
+
+            <a href="/logout" class="button logout">
+                로그아웃
+            </a>
+
+        {% else %}
+            <!-- 로그인하지 않은 사용자 -->
+            <p>서비스를 이용하려면 로그인해 주세요.</p>
+
+            <a href="/login" class="button">
+                Keycloak 로그인
+            </a>
+        {% endif %}
+    </div>
+</body>
+</html>

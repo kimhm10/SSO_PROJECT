@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>서비스 B - SHA-256 해시</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>서비스 B</h1>
+        <h2>SHA-256 Hash Service</h2>
+
+        {% if user %}
+            <!-- 인증 성공 메시지 -->
+            <div class="success">
+                Keycloak 인증 성공
+            </div>
+
+            <!-- 사용자 정보 -->
+            <h3>사용자 정보</h3>
+            <p>아이디: {{ user.username }}</p>
+            <p>이름: {{ user.name }}</p>
+            <p>이메일: {{ user.email }}</p>
+
+            <hr>
+
+            <!-- SHA-256 해시 생성 -->
+            <h3>SHA-256 해시 및 무결성 검증</h3>
+
+            <form action="/hash" method="POST">
+                <input type="hidden" name="csrf_token"
+                       value="{{ session.csrf_token }}">
+
+                <label>해시를 생성할 문자열</label>
+
+                <textarea name="text" rows="5"
+                    placeholder="문자열을 입력하세요."
+                    required>{{ text | default('') }}</textarea>
+
+                <label>비교할 기존 해시값 (검증 시 입력)</label>
+
+                <textarea name="original_hash" rows="3"
+                    placeholder="기존 SHA-256 해시값을 입력하세요."
+                    >{{ original_hash | default('') }}</textarea>
+
+                <button type="submit" name="action"
+                        value="generate" class="button">
+                    해시 생성
+                </button>
+
+                <button type="submit" name="action"
+                        value="verify" class="button decrypt">
+                    무결성 검증
+                </button>
+            </form>
+
+            <!-- 해시 결과 출력 -->
+            {% if result %}
+                <h3>SHA-256 해시 결과</h3>
+
+                <textarea id="result" rows="3"
+                          readonly>{{ result }}</textarea>
+
+                <button type="button" class="button"
+                    onclick="navigator.clipboard.writeText(
+                        document.getElementById('result').value
+                    )">
+                    결과 복사
+                </button>
+            {% endif %}
+
+            <!-- 무결성 검증 결과 -->
+            {% if message %}
+                <div class="{{ 'success' if verified else 'error' }}">
+                    {{ message }}
+                </div>
+            {% endif %}
+
+            <!-- 오류 메시지 -->
+            {% if error %}
+                <div class="error">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            <hr>
+
+            <!-- 서비스 이동 및 로그아웃 -->
+            <a href="http://localhost:5000" class="button">
+                서비스 A 이동
+            </a>
+
+            <a href="/logout" class="button logout">
+                로그아웃
+            </a>
+        {% endif %}
+    </div>
+</body>
+</html>
